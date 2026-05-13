@@ -5,6 +5,8 @@ import midi
 import device
 import channels
 import general
+import mixer
+import ui
 
 DEBUG = True
 
@@ -35,10 +37,13 @@ ENCODER_CCS = {
     BANK_C_KNOB_1_CC_VALUE, BANK_C_KNOB_2_CC_VALUE, BANK_C_KNOB_3_CC_VALUE, BANK_C_KNOB_4_CC_VALUE, BANK_C_KNOB_5_CC_VALUE, BANK_C_KNOB_6_CC_VALUE,
 }
 
+# >>>>> Config Variables <<<<<<<
 RELATIVE_MODE = "twos_complement"
 CHANNEL_PAN_RESOLUTION = midi.EKRes
 DELTA_SENSITIVITY_FACTOR = 0.1
-
+LINKED_CONTROL_RESOLUTION = midi.EKRes
+LINKED_CONTROL_SENSITIVITY_FACTOR = 0.1
+SMOOTH_SPEED = 0
 
 def log(message):
     if DEBUG:
@@ -114,6 +119,71 @@ def increment_selected_channel_pan(delta):
             )
         )
 
+def get_encoder_resolution(delta):
+    return LINKED_CONTROL_RESOLUTION * abs(delta) * LINKED_CONTROL_SENSITIVITY_FACTOR
+
+
+def get_remote_control_id(event):
+    return midi.EncodeRemoteControlID(
+        device.getPortNumber(),
+        event.midiChan,
+        event.data1,
+    )
+
+
+def get_linked_event_id(event):
+    control_id = get_remote_control_id(event)
+    return device.findEventID(control_id)
+
+
+def increment_linked_parameter(event, delta):
+    event_id = get_linked_event_id(event)
+
+    if event_id == midi.REC_InvalidID:
+        if DEBUG:
+            log(
+                "No linked parameter found | cc={0} | channel={1}".format(
+                    event.data1,
+                    event.midiChan + 1,
+                )
+            )
+
+        return False
+
+    resolution = get_encoder_resolution(delta)
+
+    mixer.automateEvent(
+        event_id,
+        delta,
+        midi.REC_Controller,
+        SMOOTH_SPEED,
+        1,
+        resolution,
+    )
+
+    if DEBUG:
+        try:
+            param_name = device.getLinkedParamName(event_id)
+        except Exception:
+            param_name = "Linked parameter"
+
+        log(
+            "Linked parameter incremented | {0} | eventId={1} | "
+            "cc={2} | delta={3} | res={4}".format(
+                param_name,
+                event_id,
+                event.data1,
+                delta,
+                resolution,
+            )
+        )
+
+        try:
+            ui.setHintMsg("{0} | delta {1}".format(param_name, delta))
+        except Exception:
+            pass
+
+    return True
 
 def OnInit():
     log("Initialized.")
@@ -144,7 +214,8 @@ def OnMidiMsg(event):
         event.handled = True
         return
 
-    if cc == BANK_A_KNOB_1_CC_VALUE:
-        increment_selected_channel_pan(delta)
+    if increment_linked_parameter(event, delta):
         event.handled = True
         return
+
+    return
