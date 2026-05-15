@@ -2,7 +2,7 @@
 
 A lightweight FL Studio Python MIDI script for the Akai MPD218. The script focuses on making the MPD218’s endless encoders behave like relative controls when linked to automatable FL Studio parameters.
 
-The pads are currently customized by this script. They are left to FL Studio’s normal MIDI handling. This may change in the future.
+The pads are not currently customized by this script. They are left to FL Studio’s normal MIDI handling. This may change in the future.
 
 ## Purpose
 
@@ -15,7 +15,8 @@ This script decodes the MPD218 encoder messages as increment/decrement movements
 - FL Studio with Python MIDI scripting support
 - Akai MPD218
 - Akai MPD218 Editor
-- MPD218 knobs configured as `INC/DEC 2` (MPD218 Editor preset included for easier set up)
+- MPD218 knobs configured as `INC/DEC 2`
+- Included MPD218 Editor preset for easier setup
 
 ## Features
 
@@ -25,6 +26,14 @@ This script decodes the MPD218 encoder messages as increment/decrement movements
 - Dynamically controls linked FL Studio parameters
 - Caches linked FL Studio event IDs for better performance
 - Leaves unlinked controls unhandled so FL Studio can still learn them through **Link to controller**
+
+## Included MPD218 Editor Preset
+
+This repository includes an MPD218 Editor preset to make setup easier.
+
+Use the preset to configure the MPD218 knobs for the expected `INC/DEC 2` behavior and CC mappings. After loading the preset in the Akai MPD218 Editor, send or upload the preset to the MPD218 before using the script in FL Studio.
+
+You can still configure the MPD218 manually if needed. The script only requires that the encoder CC numbers match the values defined in the script and that the knobs are set to `INC/DEC 2`.
 
 ## MPD218 Editor Setup
 
@@ -48,31 +57,33 @@ If your MPD218 preset uses different CC numbers, update the `BANK_*_KNOB_*_CC_VA
 
 ## Installation
 
-1. Create a folder for the script inside FL Studio’s user hardware scripts folder:
+1. Load the included MPD218 Editor preset in the Akai MPD218 Editor, then send/upload it to the MPD218.
+
+2. Create a folder for the script inside FL Studio’s user hardware scripts folder:
 
 ```text
 Documents\Image-Line\FL Studio\Settings\Hardware\Akai MPD218
 ```
 
-2. Place the script file in that folder:
+3. Place the script file in that folder:
 
 ```text
 device_Akai MPD218.py
 ```
 
-3. Open FL Studio.
+4. Open FL Studio.
 
-4. Go to:
+5. Go to:
 
 ```text
 Options > MIDI Settings
 ```
 
-5. Select the MPD218 under **Input**.
+6. Select the MPD218 under **Input**.
 
-6. Enable the controller.
+7. Enable the controller.
 
-7. Set the controller type to:
+8. Set the controller type to:
 
 ```text
 Akai MPD218 (user)
@@ -134,7 +145,7 @@ def OnRefresh(flags):
 
 ### Parameters jump between low and high values
 
-Make sure the MPD218 knobs are set to `INC/DEC 2`, not normal `CC` mode.
+Make sure the MPD218 knobs are set to `INC/DEC 2`, not normal `CC` mode. Loading the included MPD218 Editor preset should apply the expected knob mode and CC mappings.
 
 ### The linked parameter does not move
 
